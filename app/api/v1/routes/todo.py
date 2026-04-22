@@ -12,9 +12,15 @@ from app.schemas.todo import (
     ImportRequest,
     ImportSummary,
 )
+from app.schemas.collaboration import (
+    ToDoDetail,
+    PaginatedActivities,
+    ActivityRead,
+)
 from app.db.session import get_session
 from app.services import todo as service
 from app.services import import_export as ie_service
+from app.services import activity as activity_service
 
 router = APIRouter(prefix="/todos", tags=["ToDos"])
 
@@ -32,6 +38,33 @@ async def read_all(session: AsyncSession = Depends(get_session)):
 @router.get("/{todo_id}", response_model=ToDoRead)
 async def read_one(todo_id: int, session: AsyncSession = Depends(get_session)):
     return await service.get_todo_service(todo_id, session)
+
+
+@router.get("/{todo_id}/detail", response_model=ToDoDetail)
+async def read_detail(todo_id: int, session: AsyncSession = Depends(get_session)):
+    return await service.get_todo_detail_service(todo_id, session)
+
+
+@router.get("/{todo_id}/activities", response_model=PaginatedActivities)
+async def read_activities(
+    todo_id: int,
+    page: int = Query(1, ge=1, description="页码"),
+    size: int = Query(20, ge=1, le=100, description="每页数量"),
+    session: AsyncSession = Depends(get_session),
+):
+    items, total, pages = await activity_service.get_activities_by_todo_id_paginated_service(
+        todo_id=todo_id,
+        session=session,
+        page=page,
+        size=size
+    )
+    return PaginatedActivities(
+        items=items,
+        total=total,
+        page=page,
+        size=size,
+        pages=pages
+    )
 
 
 @router.put("/{todo_id}", response_model=ToDoRead)

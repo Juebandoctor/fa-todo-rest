@@ -28,10 +28,10 @@ class ToDoRead(BaseModel):
 
 
 class ToDoUpdate(BaseModel):
-    title: Optional[str]
-    description: Optional[str]
-    completed: Optional[bool]
-    external_id: Optional[str]
+    title: Optional[str] = None
+    description: Optional[str] = None
+    completed: Optional[bool] = None
+    external_id: Optional[str] = None
 
 
 class ImportItem(BaseModel):

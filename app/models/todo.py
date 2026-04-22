@@ -1,6 +1,10 @@
-from typing import Optional
+from typing import Optional, List, TYPE_CHECKING
 from datetime import datetime
-from sqlmodel import SQLModel, Field
+from sqlmodel import SQLModel, Field, Relationship
+
+if TYPE_CHECKING:
+    from app.models.comment import Comment
+    from app.models.activity import Activity
 
 
 class ToDo(SQLModel, table=True):
@@ -11,3 +15,6 @@ class ToDo(SQLModel, table=True):
     completed: bool = False
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
+    
+    comments: List["Comment"] = Relationship(back_populates="todo")
+    activities: List["Activity"] = Relationship(back_populates="todo")
