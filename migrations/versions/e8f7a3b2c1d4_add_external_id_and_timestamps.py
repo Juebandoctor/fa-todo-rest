@@ -18,6 +18,8 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
+    op.execute('DROP TABLE IF EXISTS todo')
+    
     op.create_table(
         'todo',
         sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
