@@ -6,7 +6,8 @@ from app.repositories import todo as repo
 
 
 async def create_todo_service(data: ToDoCreate, session: AsyncSession):
-    model = ToDo(**data.model_dump())
+    todo_data = data.model_dump()
+    model = ToDo(**todo_data)
     return await repo.create_todo(model, session)
 
 
@@ -27,7 +28,8 @@ async def update_todo_service(
     todo = await repo.get_todo(todo_id, session)
     if not todo:
         raise HTTPException(404, detail="ToDo not found")
-    return await repo.update_todo(todo, update_data.dict(exclude_unset=True), session)
+    update_dict = update_data.model_dump(exclude_unset=True)
+    return await repo.update_todo(todo, update_dict, session)
 
 
 async def delete_todo_service(todo_id: int, session: AsyncSession):
